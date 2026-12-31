@@ -1,6 +1,6 @@
-# FATHOM
+# FATHOM · The Astro demo
 
-An Amiga 500 demo in which two of the instruments contain the creatures you see. The first chord holds a 1,024-point jellyfish, the second a manta ray. Both models travel with the original four-channel ProTracker song, **In the bell**.
+**FATHOM is the Astro demo for the Amiga 500.** The first chord holds a 1,024-point jellyfish, the second a manta ray. Both models travel with the original four-channel ProTracker song, **In the bell**.
 
 **[Download Fathom.adf](https://github.com/Keitark/fathom-amiga/releases/download/v1.0.0/Fathom.adf)** · [Release notes](https://github.com/Keitark/fathom-amiga/releases/tag/v1.0.0) · [How the effects work](samples/fathom/TECHNIQUE.md)
 

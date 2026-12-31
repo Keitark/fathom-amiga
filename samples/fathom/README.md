@@ -1,4 +1,4 @@
-# FATHOM
+# FATHOM · The Astro demo
 
 An original PAL demo for an Amiga 500 with OCS, Motorola 68000, 512 KiB Chip RAM and the 512 KiB trapdoor expansion at `$C00000`. One bootable 880 KiB floppy, one four-channel ProTracker module. The demo loops. Reset the Amiga to leave it.
 
