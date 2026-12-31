@@ -1,8 +1,21 @@
 # FATHOM · The Astro demo
 
-**FATHOM is the Astro demo for the Amiga 500.** The first chord holds a 1,024-point jellyfish, the second a manta ray. Both models travel with the original four-channel ProTracker song, **In the bell**.
+**FATHOM is the Astro demo for the Amiga 500.** You can recover both 3D creatures from the music alone. Their coordinates are embedded in two chord samples in *In the bell*, the original four-channel ProTracker MOD.
 
 **[Download Fathom.adf](https://github.com/Keitark/fathom-amiga/releases/download/v1.0.0/Fathom.adf)** · [Release notes](https://github.com/Keitark/fathom-amiga/releases/tag/v1.0.0) · [How the effects work](samples/fathom/TECHNIQUE.md)
+
+## Two chords, two 3D models
+
+| MOD instrument | Chord | Geometry encoded in the audio |
+| --- | --- | --- |
+| 01 · MEDUSA | Minor ninth | 1,024 points forming a jellyfish |
+| 02 · MANTA | Major ninth | 1,024 points forming a manta ray |
+
+Paula plays each chord as 8-bit audio. At startup the 68000 reads the **two lowest bits of every sample byte** and turns them into drawing instructions. Sixteen bytes encode one point’s X, Y and Z coordinates plus a fourth value that bends a tentacle or flexes a wing.
+
+The shapes were designed separately and packed into the waveforms during synthesis. Transposing a chord in the tracker changes its pitch while the stored shape stays the same. Listen for instrument 02 at **1:18.4**. Three PAL fields later, the first three manta points appear among the jellyfish points.
+
+[Recover both models from `Fathom.mod` with a short Python example](samples/fathom/TECHNIQUE.md#recover-both-models-from-the-mod) or [build the offline player](#rebuild) and choose **Inside the instruments** to hear each chord and rotate its model.
 
 ## Watch on an Amiga or in WinUAE
 
@@ -17,7 +30,7 @@ Two complete WinUAE runs reached the opening again with zero overruns on the dem
 - **0:00** · The Copper reads the coast in reverse below the waterline and offsets each scanline to form ripples.
 - **0:26** · Two rotating glass strands share a 32-entry palette. Their five colour bits select the highlight at each crossing.
 - **0:38** · The scope shows instrument 01. At 0:45 its lowest two bits per sample have become the coordinates of a moving jellyfish.
-- **1:17** · The 68000 switches between two generated drawing routines at a moving point boundary. The jellyfish gives way to the ray.
+- **1:18** · The 68000 switches between two generated drawing routines at a moving point boundary. The jellyfish gives way to the ray.
 
 ## Rebuild
 

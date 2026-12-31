@@ -1,6 +1,10 @@
 # FATHOM / how the two instruments turn into animals
 
-At 38.4 seconds the picture shows the waveform of the chord you hear. The 68000 reads the same bytes through a second interpretation. At 44.8 seconds a jellyfish unfolds from the line. Later, a new chord replaces it point by point with a manta ray. That connection between the instruments and the drawing code is the main experiment in FATHOM. No claim of historical priority is intended.
+At 38.4 seconds the picture shows the waveform of the chord you hear. At 44.8 seconds a jellyfish unfolds from the line. Later, a manta ray takes its place. Both complete models can be recovered from the standalone MOD. No claim of historical priority is intended.
+
+In [score.py](score.py), instrument 01 pairs a minor ninth chord with Medusa. Instrument 02 pairs a major ninth chord with Manta. The chord voicings and the shapes are independent design choices. [medusa.py](medusa.py) packs the coordinates into each synthesized waveform. Changing the tracker playback period transposes the chord without changing those bytes. The demo’s cues control when the models appear and how they move.
+
+For a concrete example, follow order 12, row 16 (decimal). The tracker triggers instrument 02 at field 3,920, or 78.40 seconds. At field 3,923 the new pose uses 3 manta points and 1,021 jellyfish points. By field 3,981 all 1,024 points in the new pose come from Manta. The older poses fade through the other bitplanes.
 
 ## The data path
 
@@ -11,18 +15,49 @@ At 38.4 seconds the picture shows the waveform of the chord you hear. The 68000 
 5. Each routine is 1,024 × 26 bytes plus two return instructions. The first batch of points shares a field with column construction. The second batch finishes the exposure in the next field. The blitter clears a spare plane while the CPU works. Four previous exposures remain visible as four independent bits, so palette entries can reward repeated hits and fade isolated ones.
 6. For the species change, both routines use the same camera columns. A temporary return at a vertex boundary ends the ray prefix. The CPU restores the instruction and calls the jellyfish suffix at the matching boundary. Each exposure still visits exactly 1,024 points. No branch per point and no extra transition frames are stored.
 
-### Recover a point from the .mod
+## Recover both models from the MOD
 
-Read the song length at byte 950 and the active orders starting at 952. For a four-channel M.K. module the sample area starts at `1084 + 1024 * (1 + max(active_orders))`. The first byte of instrument 02 follows 16,384 bytes later in this composition.
+After [building FATHOM](README.md#build), run this Python 3 example from the repository root. It reads only `Fathom.mod` and uses the standard library. If you have the MOD on its own, change the path to your copy. Each entry in `models` contains all 1,024 signed (X, Y, Z, Q) tuples for one animal.
 
 ```python
+from pathlib import Path
+
+mod = Path("research/artifacts/binaries/fathom/Fathom.mod").read_bytes()
+assert mod[1080:1084] == b"M.K."
+orders = mod[952:952 + mod[950]]
+offset = 1084 + 1024 * (1 + max(orders))
+
+
 def coord(pcm, i):
     a, b, c, d = pcm[i:i+4]
     u = (a & 3) << 6 | (b & 3) << 4 | (c & 3) << 2 | (d & 3)
     return u - 256 if u >= 128 else u
+
+
+models = {}
+for n, name in enumerate(("MEDUSA", "MANTA")):
+    header = 20 + 30 * n
+    size = 2 * int.from_bytes(mod[header + 22:header + 24], "big")
+    pcm = mod[offset:offset + size]
+    assert len(pcm) == size == 16384
+    models[name] = [
+        tuple(coord(pcm, i + axis) for axis in (0, 4, 8, 12))
+        for i in range(0, size, 16)
+    ]
+    print(name, len(models[name]), models[name][0])
+    offset += size
 ```
 
-For point N, call this at `16*N + 0`, `+4`, `+8` and `+12` in the selected sample. Normalizing, lossy encoding or dithering the PCM can destroy those bits. The plotted geometry in the browser inspector comes from precisely this data. Only the 3D models are stored this way. The illustrated close-up, skyline and sea floor have their own planar artwork.
+The original module gives these point counts and first vertices.
+
+```text
+MEDUSA 1024 (-51, -34, 42, -4)
+MANTA 1024 (-39, 10, -2, 14)
+```
+
+You can check Medusa’s first X coordinate by hand. Its first four audio bytes are `FF 00 FF 01` in hex. Their low pairs are `11 00 11 01`, which form `11001101`, or −51 as a signed byte. [lights.s](lights.s) performs the same decoding on the Amiga.
+
+Use the original sample bytes. Normalizing, dithering or lossy audio encoding can destroy the geometry. The illustrated close-up, skyline and sea floor have their own planar artwork.
 
 ## Raster scenes
 
@@ -49,7 +84,7 @@ The clock is five PAL fields per row and 64 rows per order. Times use nominal 50
 | 57.6 s | 9 | The living bell fills the picture. |
 | 64.0 s | 10 | Dive through the corrugated polar field. |
 | 70.4 s | 11 | The two strips return in violet. |
-| 76.8 s | 12 | Exchange drawing instructions with Manta at the second chord. |
+| 76.8 s | 12 | The point scene returns. Listen for instrument 02 at 78.4 s as the change to Manta begins. |
 | 83.2 s | 13 | The bell returns in amber. |
 | 89.6 s | 14–15 | Night tide, ascent, title and return to the opening. |
 
