@@ -1,0 +1,14 @@
+/research/artifacts/
+__pycache__/
+*.py[cod]
+*.rom
+*.key
+*.adf
+*.uae
+*.mod
+*.zip
+*.mp4
+*.wav
+*.png
+*.dat
+.env
